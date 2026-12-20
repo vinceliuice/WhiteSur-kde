@@ -213,4 +213,19 @@ done
       done
     done
   done
+# 为深色面板补齐 Remmina 托盘图标，保留图标主题已有的同名资源。
+icon_theme="${PLASMA_DIR%/plasma/desktoptheme}/icons/WhiteSur"
+if [[ -d "$icon_theme/status/symbolic" ]]; then
+  for suffix in "" "-symbolic"; do
+    target="$icon_theme/status/symbolic/org.remmina.Remmina-status$suffix.svg"
+    # 只升级旧版浅白图标，保留用户自定义文件和符号链接。
+    if [[ ! -L "$target" ]] && { [[ ! -e "$target" ]] ||
+        [[ -f "$target" && $(sha256sum "$target") == c908d9af663ada9dd51f442a90dcca886b4f37f44bc9ed5dd8bfd932360aafe4* ]]; }; then
+      cp "$SRC_DIR/icons/org.remmina.Remmina-status.svg" "$target"
+    fi
+  done
+  if [[ -f "$icon_theme/icon-theme.cache" ]] && command -v gtk-update-icon-cache >/dev/null; then
+    gtk-update-icon-cache -f -t "$icon_theme"
+  fi
+fi
 echo -e "Install finished..."
